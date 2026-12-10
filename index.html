@@ -28,7 +28,7 @@ button:active,.it:active,.card:active,.spark:active{transform:scale(.97);filter:
 #touch-point{position:absolute;z-index:40;width:32px;height:32px;border:2px solid rgba(255,255,255,.9);border-radius:50%;background:rgba(255,216,74,.34);box-shadow:0 0 0 7px rgba(255,216,74,.16);transform:translate(-50%,-50%) scale(.55);opacity:0;pointer-events:none}
 #touch-point.show{animation:touchPulse .55s ease-out forwards}@keyframes touchPulse{0%{opacity:1;transform:translate(-50%,-50%) scale(.55)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
 #wrap{position:relative}
-#ph{position:absolute;left:0;top:0;width:402px;height:874px;border-radius:44px;overflow:hidden;background:linear-gradient(180deg,var(--brand-600),var(--brand-500));transform-origin:0 0;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#ph{position:absolute;left:0;top:0;width:402px;height:874px;border-radius:44px;overflow:clip;background:linear-gradient(180deg,var(--brand-600),var(--brand-500));transform-origin:0 0;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 @media (max-width:600px){body{background:var(--brand-600)}#wrap{overflow:hidden}#ph{border-radius:0;box-shadow:none}}
 .scr{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateX(24px);transition:opacity .3s,transform .3s}
 .scr.on{opacity:1;pointer-events:auto;transform:none}
@@ -505,7 +505,7 @@ const D=[
 const CARD_ASSETS=['district.svg','park.svg','Tech quarter.svg','sandbox.svg'];
 const POS=Array.from({length:15},(_,i)=>[[145,40,145,257][i%4],10+i*107]);
 let idx=0,cur=3,max=3,done=new Set([1,2]),sx=null,gameState='EDIT',checkTimer=null;
-const go=id=>$$('.scr').forEach(e=>e.classList.toggle('on',e.id===id));
+const go=id=>{for(const e of $$('.scr'))e.classList.toggle('on',e.id===id);$('#ph').scrollTop=0};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)}
 function carousel(){
   $('#trk').style.transform=`translateX(${-idx*302}px)`;
