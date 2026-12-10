@@ -29,12 +29,13 @@ button:active,.it:active,.card:active,.spark:active{transform:scale(.97);filter:
 #touch-point.show{animation:touchPulse .55s ease-out forwards}@keyframes touchPulse{0%{opacity:1;transform:translate(-50%,-50%) scale(.55)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
 #wrap{position:relative}
 #ph{position:absolute;left:0;top:0;width:402px;height:874px;border-radius:44px;overflow:hidden;background:linear-gradient(180deg,var(--brand-600),var(--brand-500));transform-origin:0 0;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+@media (max-width:600px){body{background:var(--brand-600)}#wrap{overflow:hidden}#ph{border-radius:0;box-shadow:none}}
 .scr{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateX(24px);transition:opacity .3s,transform .3s}
 .scr.on{opacity:1;pointer-events:auto;transform:none}
 .sb{position:absolute;left:0;right:0;top:0;height:62px;z-index:5;pointer-events:none;font:var(--type-small)}
 .sb b{position:absolute;left:48px;top:20px}.sb s{position:absolute;right:40px;top:20px;text-decoration:none;letter-spacing:2px}
 .hi{position:absolute;left:134px;bottom:8px;width:134px;height:5px;border-radius:3px;background:#fff;z-index:9;pointer-events:none}
-.status-svg{position:absolute;left:0;top:0;width:402px;height:62px;z-index:6;pointer-events:none;display:block}.home-svg{position:absolute;left:0;bottom:0;width:402px;height:34px;z-index:9;pointer-events:none;display:block}
+.sb{display:none}.home-svg{position:absolute;left:0;bottom:0;width:402px;height:34px;z-index:9;pointer-events:none;display:block}
 .t{position:absolute;top:88px;left:0;right:0;margin:0;text-align:center;font:var(--type-display)}
 .st{position:absolute;top:128px;left:0;right:0;margin:0;text-align:center;font:var(--type-heading);color:var(--text-01)}
 .st.two{left:50%;right:auto;width:260px;transform:translateX(-50%);font:var(--type-subtitle)}
@@ -483,7 +484,7 @@ button:active,.it:active,.card:active,.spark:active{transform:scale(.97);filter:
   </div>
 </section>
 
-<img class="status-svg" src="assets/figma-svg/Status%20bar.svg" alt=""><img class="home-svg" src="assets/figma-svg/Home%20Indicator.svg" alt=""><div id="touch-point"></div><div id="toast"></div>
+<img class="home-svg" src="assets/figma-svg/Home%20Indicator.svg" alt=""><div id="touch-point"></div><div id="toast"></div>
 </div></div>
 
 <script>
@@ -547,8 +548,11 @@ car.addEventListener('pointerup',e=>{if(sx===null)return;const d=(e.clientX-sx)/
   if(Math.abs(d)>24){idx=Math.max(0,Math.min(D.length-1,idx+(d<0?1:-1)));carousel()}});
 car.addEventListener('pointercancel',()=>{sx=null;car.classList.remove('dragging')});
 let scale=1;
-function fit(){scale=Math.min((innerWidth-16)/402,(innerHeight-16)/874,1.25);
-  $('#wrap').style.width=402*scale+'px';$('#wrap').style.height=874*scale+'px';$('#ph').style.transform=`scale(${scale})`}
+function fit(){const mobile=innerWidth<=600;
+  scale=mobile?Math.max(innerWidth/402,innerHeight/874):Math.min((innerWidth-16)/402,(innerHeight-16)/874,1.25);
+  $('#wrap').style.width=(mobile?innerWidth:402*scale)+'px';$('#wrap').style.height=(mobile?innerHeight:874*scale)+'px';
+  $('#ph').style.left=(mobile?(innerWidth-402*scale)/2:0)+'px';$('#ph').style.top=(mobile?(innerHeight-874*scale)/2:0)+'px';
+  $('#ph').style.transform=`scale(${scale})`}
 $('#sgo').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();go('map')});
 addEventListener('resize',fit);fit();carousel();levels();
 if(new URLSearchParams(location.search).has('demo')){setTimeout(()=>{go('map')},900);setTimeout(()=>{go('levels');$('#dn').textContent=D[0].n;levels()},2600);setTimeout(()=>{cur=3;$('#gt').textContent='Уровень 3';gameState='EDIT';go('game')},4400);setTimeout(()=>showAssembled(),6000);setTimeout(()=>$('#run').click(),7600)}
