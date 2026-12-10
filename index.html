@@ -61,6 +61,9 @@ button:active,.it:active,.card:active,.spark:active{transform:scale(.97);filter:
 .spark{position:absolute;left:16px;top:704px;width:370px;height:108px;box-sizing:border-box;padding:24px;border-radius:28px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(8px);cursor:pointer;z-index:4}
 .spark h3{margin:0;font:var(--type-title);color:var(--text-01)}.spark p{margin:var(--s2) 0 0;font:var(--type-body);color:var(--text-02)}.spark .spark-icon{position:absolute;right:22px;top:17px;width:43px;height:61px;color:var(--accent)}
 .path{position:absolute;left:0;top:0}
+#level-scroll{position:absolute;left:0;right:0;top:180px;bottom:178px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none}
+#level-scroll::-webkit-scrollbar{display:none}
+#level-track{position:relative;width:402px}
 .n{position:absolute;width:96px;height:75px;border:0;border-radius:0;background:transparent url('assets/figma-svg/Empty Level.svg') center/96px 75px no-repeat;box-shadow:none;color:#fff;font:var(--type-level);cursor:pointer;padding-top:0}
 .n:not(.lk){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-sizing:border-box;padding-bottom:6px}.n:not(.lk)>u{margin-top:-6px}
 .n u{display:block;text-decoration:none;font:var(--type-small);color:#8fa3c7}.n u.g{color:#ffd21e}.n.current u .figma-icon{filter:grayscale(1) brightness(.62)}
@@ -444,13 +447,12 @@ button:active,.it:active,.card:active,.spark:active{transform:scale(.97);filter:
 
 <!-- 2. Выбор уровня -->
 <section class="scr" id="levels">
-  <svg class="path" width="402" height="874"><path d="M201 220C120 250 60 290 89 327S250 400 201 434 270 500 313 541 260 610 201 648 120 720 89 755" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="16" stroke-linecap="round"/></svg>
   <button class="ib" style="left:16px;top:86px" data-go="map" aria-label="Назад"><svg class="icon"><use href="#i-back"/></svg></button>
   <h1 class="t" id="dn">Жилой район</h1><p class="st" id="dc"><svg class="icon s fill accent"><use href="#i-star"/></svg> 0/15&nbsp;уровней</p>
   <div class="chip"><svg class="icon s fill accent"><use href="#i-star"/></svg><span class="cnt">0</span></div>
   <button class="ib" style="left:336px;top:128px" data-t="Настройки вне прототипа" aria-label="Настройки"><svg class="icon"><use href="#i-settings"/></svg></button>
   <button class="ib" style="left:336px;top:170px" data-t="Журнал экспериментов вне прототипа" aria-label="Журнал"><svg class="icon"><use href="#i-journal"/></svg></button>
-  <div id="nodes"></div>
+  <div id="level-scroll"><div id="level-track"><svg class="path" id="level-path" width="402" aria-hidden="true"><path fill="none" stroke="rgba(255,255,255,.28)" stroke-width="16" stroke-linecap="round"/></svg><div id="nodes"></div></div></div>
   <div class="spark" data-t="Эксперимент от Искры появится позже"><h3>Эксперимент&nbsp;от&nbsp;Искры</h3><p>Новое&nbsp;задание&nbsp;доступно!</p><svg class="icon l fill spark-icon"><use href="#i-bolt"/></svg></div>
 </section>
 
@@ -501,7 +503,7 @@ const D=[
 {n:'Техноквартал',d:'Решай сложные задачи,<br>улучшай системы',c:'#6d70d8',s:'<rect x="20" y="40" width="80" height="166" fill="#4a46c4"/><rect x="100" y="90" width="120" height="116" fill="#d9c3e6"/><g fill="#ffe27a"><rect x="120" y="108" width="14" height="18"/><rect x="146" y="108" width="14" height="18"/><rect x="172" y="108" width="14" height="18"/><rect x="120" y="140" width="14" height="18"/><rect x="146" y="140" width="14" height="18"/><rect x="172" y="140" width="14" height="18"/></g><path d="M180 40a32 32 0 0 0 42 34z" fill="#eee8f8"/><rect x="198" y="62" width="5" height="30" fill="#eee8f8"/>'},
 {n:'Песочница',d:'Свободные эксперименты<br>и собственные схемы',c:'#6c9be2',s:'<path d="M30 130h230l-20 52H50z" fill="#ffc933"/><path d="M60 132q75-78 150 0z" fill="#f3d37a"/><rect x="150" y="62" width="10" height="62" rx="3" fill="#4f95ee" transform="rotate(25 155 100)"/>'}];
 const CARD_ASSETS=['district.svg','park.svg','Tech quarter.svg','sandbox.svg'];
-const POS=[[145,188],[40,295],[145,402],[257,509],[145,616],[40,723]];
+const POS=Array.from({length:15},(_,i)=>[[145,40,145,257][i%4],10+i*107]);
 let idx=0,cur=3,max=3,done=new Set([1,2]),sx=null,gameState='EDIT',checkTimer=null;
 const go=id=>$$('.scr').forEach(e=>e.classList.toggle('on',e.id===id));
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)}
@@ -514,6 +516,10 @@ function levels(){
   $$('.cnt').forEach(e=>e.textContent=done.size);
   $$('.lv').forEach(e=>e.innerHTML=`${icon('star','s fill accent')} ${done.size}/15&nbsp;уровней`);
   $('#dc').innerHTML=`${icon('star','s fill accent')} ${done.size}/15&nbsp;уровней`;
+  const trackHeight=POS.at(-1)[1]+105;
+  $('#level-track').style.height=trackHeight+'px';$('#level-path').setAttribute('height',trackHeight);
+  const centers=POS.map(([x,y])=>[x+48,y+37]);
+  $('#level-path path').setAttribute('d',centers.map(([x,y],i)=>i?`C${centers[i-1][0]} ${(centers[i-1][1]+y)/2} ${x} ${(centers[i-1][1]+y)/2} ${x} ${y}`:`M${x} ${y}`).join(' '));
   $('#nodes').innerHTML=POS.map((p,i)=>{const n=i+1,lk=n>max;
     return `<button class="n${lk?' lk':''}${n===cur&&!lk?' current':''}" data-n="${n}" style="left:${p[0]}px;top:${p[1]}px" aria-label="${lk?'Уровень '+n+' заблокирован':'Уровень '+n}">${lk?icon('lock'):n+`<u class="${done.has(n)?'g':''}">${icon('star','s fill')}</u>`}</button>`}).join('');
 }
@@ -540,7 +546,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#guide-close')){$('#guide').classList.remove('open');$('#guide').setAttribute('aria-hidden','true');return}
   if(e.target.closest('#pause')){if(gameState==='PAUSED'){gameState=$('#game').classList.contains('checking')?'CHECK':'EDIT';$('#game').classList.remove('paused');toast('Игра продолжена')}else{gameState='PAUSED';$('#game').classList.add('paused');toast('Пауза')}updateSteps();return}
   if(e.target.closest('#run')){if(gameState!=='EDIT')return;setDeleteMode(false);gameState='CHECK';updateSteps();$('#game').classList.remove('fail');$('#game').classList.add('checking');clearTimeout(checkTimer);checkTimer=setTimeout(()=>{const types=new Set($$('#grid .placed-piece').map(x=>x.dataset.piece));const ok=grid.classList.contains('assembled')||['wire','source','lamp','switch'].every(x=>types.has(x));$('#game').classList.remove('checking');if(ok){gameState='WIN';$('#game').classList.add('run');setTimeout(()=>$('#game').classList.add('win'),900)}else{gameState='FAIL';$('#game').classList.add('fail');toast('Цепь не замкнута. Проверь элементы');setTimeout(()=>{$('#game').classList.remove('fail');gameState='EDIT';updateSteps()},1500)}},1800);return}
-  if(e.target.closest('#next')){if(gameState!=='WIN')return;done.add(cur);max=Math.max(max,Math.min(cur+1,6));levels();go('levels')}
+  if(e.target.closest('#next')){if(gameState!=='WIN')return;done.add(cur);max=Math.max(max,Math.min(cur+1,15));levels();go('levels')}
 });
 const car=$('#car');
 car.addEventListener('pointerdown',e=>{if(e.target.closest('.play'))return;sx=e.clientX;car.setPointerCapture?.(e.pointerId);car.classList.add('dragging')});
@@ -549,7 +555,7 @@ car.addEventListener('pointerup',e=>{if(sx===null)return;const d=(e.clientX-sx)/
 car.addEventListener('pointercancel',()=>{sx=null;car.classList.remove('dragging')});
 let scale=1;
 function fit(){const mobile=innerWidth<=600;
-  scale=mobile?Math.max(innerWidth/402,innerHeight/874):Math.min((innerWidth-16)/402,(innerHeight-16)/874,1.25);
+  scale=mobile?Math.min(innerWidth/402,innerHeight/874):Math.min((innerWidth-16)/402,(innerHeight-16)/874,1.25);
   $('#wrap').style.width=(mobile?innerWidth:402*scale)+'px';$('#wrap').style.height=(mobile?innerHeight:874*scale)+'px';
   $('#ph').style.left=(mobile?(innerWidth-402*scale)/2:0)+'px';$('#ph').style.top=(mobile?(innerHeight-874*scale)/2:0)+'px';
   $('#ph').style.transform=`scale(${scale})`}
